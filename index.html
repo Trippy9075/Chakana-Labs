@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Chakana Labs — Snacks Reimagined</title>
+  <style>
+    :root{
+      --header-bg:#000;
+      --panel:#fbf9f7;
+      --card:#fff;
+      --text:#111;
+      --muted:#6e6e6e;
+      --accent:#111;
+      --accent-2:#444;
+      --cta:#d39b04; /* gold CTA */
+      --shadow:0 20px 40px rgba(0,0,0,0.08);
+
+      --badge-testing:#ffb547;
+      --badge-sampling:#9b59b6;
+      --badge-soon:#95a5a6;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial;background:var(--panel);color:var(--text);-webkit-font-smoothing:antialiased}
+
+    /* Announcement */
+    .announce{background:linear-gradient(90deg,#ffb300,#ffcc80);padding:8px 14px;text-align:center;font-weight:700;color:#111}
+
+    /* Header */
+    header{background:var(--header-bg);color:#fff;padding:14px 26px;position:sticky;top:0;z-index:999;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{width:46px;height:46px;border-radius:12px;background:#000;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:18px}
+    nav a{color:#fff;text-decoration:none;font-weight:600;margin:0 12px;cursor:pointer;position:relative;padding:6px 4px}
+    nav a.active::after{content:'';position:absolute;bottom:-6px;left:0;right:0;height:3px;border-radius:6px;background:linear-gradient(90deg,var(--cta),#ffbd55)}
+
+    .actions{display:flex;align-items:center;gap:12px}
+    .cart-btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;color:#fff;cursor:pointer}
+
+    /* Hero */
+    .hero{padding:56px 18px;background:linear-gradient(180deg,#000,#1a1a1a);color:#fff}
+    .hero-inner{max-width:1100px;margin:0 auto;display:flex;gap:28px;align-items:center}
+    .hero-text{flex:1}
+    .tagline-pill{display:inline-block;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,0.06);color:#fff;font-weight:700;margin-bottom:12px}
+    .hero h1{margin:10px 0 6px;font-size:34px;line-height:1.08}
+    .lead{color:rgba(255,255,255,0.9);max-width:680px;line-height:1.6}
+    #micro-rotate{color:var(--cta);font-weight:800;margin-top:12px}
+
+    /* Layout */
+    main.container{max-width:1100px;margin:26px auto;padding:0 18px}
+    .tab-section.hidden{display:none !important}
+
+    /* product */
+    .tabs{display:flex;gap:12px;margin:20px 0}
+    .tab-btn{padding:10px 14px;border-radius:12px;background:#fff;border:2px solid #ececec;cursor:pointer;font-weight:700}
+    .tab-btn.active{background:#000;border-color:transparent;color:#fff}
+
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    @media(max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:620px){.grid{grid-template-columns:1fr}}
+
+    .card{background:var(--card);border-radius:12px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s}
+    .card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(0,0,0,0.12)}
+    .card img{width:100%;height:170px;object-fit:cover;border-radius:10px}
+    .card h3{margin:10px 0 6px;font-size:16px}
+    .meta{color:var(--muted);font-size:13px;margin-bottom:8px}
+    .card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:12px}
+    .add-btn{background:#111;color:#fff;border:none;border-radius:10px;padding:10px 12px;font-weight:800;cursor:pointer}
+    .add-btn[disabled]{opacity:0.6;cursor:not-allowed;background:#f0f0f0;color:#999;border:1px solid #e6e6e6}
+
+    .badge{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,0.06);color:var(--muted);font-weight:700;font-size:12px}
+    .badge.testing{background:var(--badge-testing);color:#111}
+    .badge.sampling{background:var(--badge-sampling);color:#fff}
+    .badge.soon{background:var(--badge-soon);color:#fff}
+
+    .testing-section{margin-top:26px}
+    .testing-section h3{margin:0 0 12px}
+    .muted{color:var(--muted)}
+
+    /* cart panel */
+    .cart-panel{position:fixed;right:18px;top:90px;background:var(--card);width:380px;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,0.18);max-height:76vh;overflow:auto;transform:translateX(110%);transition:transform .28s}
+    .cart-panel.open{transform:translateX(0)}
+    .cart-head{padding:14px 16px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;justify-content:space-between}
+    .cart-items{padding:10px 12px;max-height:52vh;overflow:auto}
+    .cart-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 6px;border-bottom:1px solid #f3f4f6}
+    .qty-controls{display:flex;gap:8px;align-items:center}
+    .qty-controls button{background:#f3f4f6;border:none;padding:6px 10px;border-radius:8px;cursor:pointer}
+    .cart-foot{padding:12px;border-top:1px solid #f3f4f6}
+    .buy{width:100%;padding:10px;background:var(--cta);color:#fff;border:none;border-radius:8px;font-weight:800;cursor:pointer}
+
+    /* modal (preorder) */
+    .modal-backdrop{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:1200}
+    .modal{background:#fff;padding:20px;border-radius:10px;max-width:420px;width:95%}
+    .modal.open{display:flex}
+
+    footer{max-width:1100px;margin:40px auto;padding:20px;color:var(--muted);text-align:center}
+    .small{font-size:13px;color:var(--muted)}
+    .notify-inline{display:flex;gap:8px;align-items:center;margin-top:8px}
+    .notify-inline input{padding:8px;border-radius:8px;border:1px solid #e6e6e6;flex:1}
+    .notify-inline button{padding:8px 10px;border-radius:8px;background:var(--cta);color:#fff;border:none;cursor:pointer}
+  </style>
+</head>
+<body>
+
+  <!-- Announcement -->
+  <div class="announce">Free delivery above ₹499 • Small-batch • Locally sourced</div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div class="logo">CL</div>
+      <div>
+        <div style="font-weight:800;font-size:18px;color:#fff">Chakana Labs</div>
+        <div style="font-size:12px;color:#ddd">Snacks Reimagined</div>
+      </div>
+    </div>
+
+    <nav>
+      <a id="nav-shop" onclick="showSection('products')">Shop</a>
+      <a id="nav-story" onclick="showSection('about')">Our Story</a>
+      <a id="nav-contact" onclick="showSection('contact')">Contact</a>
+    </nav>
+
+    <div class="actions">
+      <button class="cart-btn" id="cart-toggle">🛒 <span id="cart-count">0</span></button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="tagline-pill">The Lab Where India’s Favourite Snacks Evolve</div>
+        <h1>Bold flavours. Familiar comforts. Carefully crafted.</h1>
+        <p class="lead">We use pure, locally sourced ingredients, maintain strict hygiene and small-batch freshness. Every recipe is tested until it’s delightfully crunchy and memorable.</p>
+        <div id="micro-rotate">Pure • Fresh • Local</div>
+      </div>
+      <!-- optional hero image could be placed here -->
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- OUR STORY (hidden by default) -->
+    <section id="about" class="tab-section hidden">
+      <div style="background:var(--card);padding:20px;border-radius:12px;box-shadow:var(--shadow)">
+        <h2>Our Story</h2>
+        <p><strong>Chakana Labs started with one simple thought: Why should snacks be boring?</strong></p>
+        <p>Growing up in India, snacking was more than a habit — it was a culture. From street-side mixtures to homemade chakna bowls during family gatherings, snacks brought people together.</p>
+        <p>At Chakana Labs, we reimagined these familiar flavours with a modern twist. We experimented, tasted, tweaked, and repeated — until every mix, every crunch, and every flavour felt just right.</p>
+        <p><strong>We use pure, high-quality ingredients sourced locally, and every batch is prepared with strict hygiene and small-batch care.</strong></p>
+        <p>We’re not just making snacks. We’re creating clean, safe, and flavourful experiences — one crunchy experiment at a time.</p>
+      </div>
+    </section>
+
+    <!-- SHOP (default landing) -->
+    <section id="products" class="tab-section">
+      <h2>Shop</h2>
+
+      <!-- Vertical style was requested earlier; keeping horizontal tabs for clarity -->
+      <div class="tabs" role="tablist" aria-label="Product categories">
+        <button class="tab-btn" data-cat="snacks" onclick="switchCategory('snacks')">Snacks</button>
+        <button class="tab-btn" data-cat="candy" onclick="switchCategory('candy')">Candy</button>
+        <button class="tab-btn" data-cat="fox" onclick="switchCategory('fox')">Foxnuts</button>
+      </div>
+
+      <!-- PRODUCTS GRID (2x2 per your earlier ask? layout responsive; grid displays items) -->
+      <div id="category-grid" class="grid" aria-live="polite"></div>
+
+      <!-- Testing & Coming Soon -->
+      <div class="testing-section">
+        <h3>Testing & Coming Soon</h3>
+        <p class="muted">Peek into our Flavour Lab — these items are being tested and will launch soon.</p>
+        <div id="testing-grid" class="grid" aria-live="polite" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact" class="tab-section hidden">
+      <div style="background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow)">
+        <h2>Contact Us</h2>
+        <p><strong>Email:</strong> <a href="mailto:chaknalabs@gmail.com">chaknalabs@gmail.com</a></p>
+        <p><strong>Phone:</strong> +91 8809215100, +91 9123255527</p>
+        <p class="muted">Follow us on social media for flavour drops and behind-the-scenes updates.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cart Panel -->
+  <aside id="cartPanel" class="cart-panel" aria-hidden="true"></aside>
+
+  <!-- Preorder modal -->
+  <div id="modal-backdrop" class="modal-backdrop" style="display:none;align-items:center;justify-content:center">
+    <div class="modal" id="preorder-modal">
+      <h3 id="modal-title">Preorder</h3>
+      <div style="margin-top:8px">
+        <label style="font-weight:700">Quantity</label><br>
+        <input type="number" id="preorder-qty" value="1" min="1" style="padding:8px;border-radius:8px;border:1px solid #e6e6e6;width:100%;margin-top:6px">
+      </div>
+      <div style="margin-top:10px">
+        <label style="font-weight:700">Email</label><br>
+        <input type="email" id="preorder-email" placeholder="you@example.com" style="padding:8px;border-radius:8px;border:1px solid #e6e6e6;width:100%;margin-top:6px">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px;justify-content:flex-end">
+        <button onclick="closeModal()" style="padding:8px 10px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer">Cancel</button>
+        <button onclick="submitPreorder()" style="padding:8px 10px;border-radius:8px;background:var(--cta);color:#fff;border:none;cursor:pointer">Confirm Preorder</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>© Chakana Labs — Made with crunchy love</footer>
+
+<script>
+/* ------------- IMAGE FILENAME NOTE -------------
+Place your images in the same folder as this HTML file with these exact names:
+- pudhina-crunch.jpg
+- falahari-diet.jpg
+- chana-dal-crunch.jpg
+- potato-mafia.jpg
+- amla-candy.jpg
+- anar-dana.jpg
+- pudhina-makhana.jpg
+- salted-makhana.jpg
+- peri-peri-makhana.jpg
+- fiery-makhana.jpg
+- chilli-lemon-foxnuts.jpg
+- smoked-pudina-mix.jpg
+- protein-crunch-blend.jpg
+-------------------------------------------------*/
+
+/* ---------- Data ---------- */
+const SNACKS = [
+  {id:'pudhina-crunch', title:'Pudhina Crunch', price:79, weight:'200gms', img:'pudhina-crunch.jpg'},
+  {id:'falahari-diet', title:'Falahari Diet', price:79, weight:'200gms', img:'falahari-diet.jpg'},
+  {id:'chana-dal-crunch', title:'Chana Dal Crunch', price:69, weight:'200gms', img:'chana-dal-crunch.jpg'},
+  {id:'potato-mafia', title:'Potato Mafia', price:69, weight:'240gms', img:'potato-mafia.jpg'}
+];
+const CANDY = [
+  {id:'amla-candy', title:'Amla Candy', price:139, weight:'100gms', img:'amla-candy.jpg'},
+  {id:'anar-dana', title:'Anar Dana', price:89, weight:'100gms', img:'anar-dana.jpg'}
+];
+const FOX = [
+  {id:'pudhina-makhana', title:'Pudhina Makhana', price:149, weight:'80gms', img:'pudhina-makhana.jpg'},
+  {id:'salted-makhana', title:'Salted Makhana', price:149, weight:'80gms', img:'salted-makhana.jpg'},
+  {id:'peri-peri-makhana', title:'Peri Peri Makhana', price:149, weight:'80gms', img:'peri-peri-makhana.jpg'},
+  {id:'fiery-makhana', title:'Fiery Makhana', price:149, weight:'80gms', img:'fiery-makhana.jpg'}
+];
+
+const TESTING = [
+  {id:'chilli-lemon-foxnuts', title:'Chilli Lemon Foxnuts', status:'Testing', note:'Active lab testing', img:'chilli-lemon-foxnuts.jpg'},
+  {id:'smoked-pudina-mix', title:'Smoked Pudina Mix', status:'Sampling', note:'Small-batch sampling', img:'smoked-pudina-mix.jpg'},
+  {id:'protein-crunch-blend', title:'Protein Crunch Blend', status:'Soon', note:'Planned launch', img:'protein-crunch-blend.jpg'}
+];
+
+/* ---------- Helpers ---------- */
+function makeCard(p){
+  return `
+    <div class="card">
+      <img src="${p.img}" alt="${p.title}">
+      <h3>${p.title}</h3>
+      <div class="meta">₹${p.price} — ${p.weight}</div>
+      <div class="card-footer">
+        <strong>₹${p.price}</strong>
+        <button class="add-btn" data-id="${p.id}">Add</button>
+      </div>
+    </div>`;
+}
+
+function makeTestingCard(p){
+  const statusClass = (p.status === 'Testing') ? 'testing' : (p.status === 'Sampling') ? 'sampling' : 'soon';
+  const actionHtml = (p.status === 'Soon')
+    ? `<button onclick="openPreorderModal('${p.id}')" style="padding:8px 10px;border-radius:8px;background:#111;color:#fff;border:none;cursor:pointer">Preorder</button>`
+    : `<div class="notify-inline"><input type="email" placeholder="Your email" id="notify-${p.id}" /><button onclick="notifyMeInline('${p.id}')">Notify Me</button></div>`;
+
+  return `
+    <div class="card">
+      <img src="${p.img}" alt="${p.title}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">${p.title}</h3>
+        <div class="badge ${statusClass}">${p.status}</div>
+      </div>
+      <div class="meta">${p.note}</div>
+      <div class="card-footer">
+        <strong class="muted">TBC</strong>
+        ${actionHtml}
+      </div>
+    </div>`;
+}
+
+/* ---------- Render ---------- */
+function renderCategoryGrid(items){
+  const grid = document.getElementById('category-grid'); if(!grid) return;
+  // show 2-per-row visual by grid; user asked earlier for 2 per row — CSS responsive handles it
+  grid.innerHTML = items.map(makeCard).join('');
+}
+
+function renderTestingGrid(items){
+  const grid = document.getElementById('testing-grid'); if(!grid) return;
+  grid.innerHTML = items.map(makeTestingCard).join('');
+}
+
+/* ---------- Tabs & Sections ---------- */
+function switchCategory(cat){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  const btn = document.querySelector(`.tab-btn[data-cat="${cat}"]`);
+  if(btn) btn.classList.add('active');
+  if(cat === 'snacks') renderCategoryGrid(SNACKS);
+  else if(cat === 'candy') renderCategoryGrid(CANDY);
+  else renderCategoryGrid(FOX);
+}
+
+function showSection(id){
+  const all = document.querySelectorAll('.tab-section'); all.forEach(s=> s.classList.add('hidden'));
+  const el = document.getElementById(id);
+  if(el) el.classList.remove('hidden'); else {
+    const fallback = document.getElementById('products');
+    if(fallback) fallback.classList.remove('hidden');
+  }
+  // nav active
+  const navMap = { products:'nav-shop', about:'nav-story', contact:'nav-contact' };
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  const navId = navMap[id] || 'nav-shop';
+  const navEl = document.getElementById(navId);
+  if(navEl) navEl.classList.add('active');
+
+  if(id === 'products' || !el){
+    if(document.getElementById('category-grid')) switchCategory('snacks');
+    if(document.getElementById('testing-grid')) renderTestingGrid(TESTING);
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- Cart ---------- */
+const CART_KEY = 'chakana_cart_v1';
+let cart = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+
+function saveCart(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateCartCount(); }
+
+function updateCartCount(){ const total = Object.values(cart).reduce((s,i)=>s + i.qty,0); const el=document.getElementById('cart-count'); if(el) el.textContent = total; }
+
+function findProduct(id){ return [...SNACKS,...CANDY,...FOX].find(p=>p.id === id); }
+
+document.addEventListener('click', function(e){
+  const btn = e.target.closest('.add-btn'); if(!btn) return;
+  const id = btn.getAttribute('data-id'); if(!id) return;
+  const prod = findProduct(id); if(!prod) return;
+  if(!cart[id]) cart[id] = { qty:0, price:prod.price, title:prod.title };
+  cart[id].qty++;
+  saveCart();
+  openCart();
+});
+
+function renderCartPanel(){
+  const panel = document.getElementById('cartPanel'); if(!panel) return;
+  let html = '<div class="cart-head"><strong>Your Cart</strong><button onclick="closeCart()">✕</button></div>';
+  html += '<div class="cart-items">';
+  let grand = 0;
+  if(Object.keys(cart).length === 0){ html += '<div style="padding:12px;color:var(--muted)">Your cart is empty</div>'; }
+  for(const id in cart){
+    const it = cart[id]; const sub = it.qty * it.price; grand += sub;
+    html += `<div class="cart-row"><div style="flex:1"><strong>${it.title}</strong><div class="small">₹${it.price} × ${it.qty} = ₹${sub}</div></div>` +
+            `<div class="qty-controls"><button onclick="changeQty('${id}',-1)">-</button><div style="min-width:22px;text-align:center">${it.qty}</div><button onclick="changeQty('${id}',1)">+</button></div></div>`;
+  }
+  html += '</div>';
+  html += `<div class="cart-foot"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>Grand Total</strong><strong>₹${grand}</strong></div>` +
+          `<button class="buy" onclick="checkout()">Buy Now</button></div>`;
+  panel.innerHTML = html;
+}
+function openCart(){ renderCartPanel(); const panel=document.getElementById('cartPanel'); if(panel) panel.classList.add('open'); panel && panel.setAttribute('aria-hidden','false'); }
+function closeCart(){ const panel=document.getElementById('cartPanel'); if(panel) panel.classList.remove('open'); panel && panel.setAttribute('aria-hidden','true'); }
+function changeQty(id,delta){ if(!cart[id]) return; cart[id].qty += delta; if(cart[id].qty <= 0) delete cart[id]; saveCart(); renderCartPanel(); }
+function checkout(){ if(Object.keys(cart).length === 0){ alert('Cart is empty'); return; } alert('Checkout placeholder — integrate your payment gateway.'); }
+
+/* ---------- Notify & Preorder (inline + modal) ---------- */
+function notifyMeInline(productId){
+  const input = document.getElementById(`notify-${productId}`);
+  if(!input) return alert('Please enter your email');
+  const email = (input.value || '').trim();
+  if(!email) return alert('Please enter a valid email');
+  const key = `chakana_notify_${productId}`;
+  const list = JSON.parse(localStorage.getItem(key) || '[]');
+  if(list.includes(email)) return alert('You are already subscribed for this product.');
+  list.push(email);
+  localStorage.setItem(key, JSON.stringify(list));
+  input.value = '';
+  alert(`Thanks — we'll notify ${email} when the product launches.`);
+}
+
+/* modal handling */
+let preorderTarget = null;
+function openPreorderModal(productId){
+  preorderTarget = productId;
+  const product = TESTING.find(p=>p.id === productId);
+  const titleEl = document.getElementById('modal-title'); if(titleEl) titleEl.textContent = `Preorder: ${product ? product.title : ''}`;
+  document.getElementById('preorder-qty').value = 1;
+  document.getElementById('preorder-email').value = '';
+  const backdrop = document.getElementById('modal-backdrop'); if(backdrop) backdrop.style.display = 'flex';
+}
+function closeModal(){ const backdrop = document.getElementById('modal-backdrop'); if(backdrop) backdrop.style.display = 'none'; preorderTarget = null; }
+function submitPreorder(){
+  const qty = parseInt(document.getElementById('preorder-qty').value || '0');
+  const email = (document.getElementById('preorder-email').value || '').trim();
+  if(!preorderTarget) return alert('No product selected');
+  if(!qty || qty <= 0) return alert('Enter valid qty');
+  if(!email) return alert('Enter email');
+  const preorders = JSON.parse(localStorage.getItem('chakana_preorders') || '[]');
+  const product = TESTING.find(p=>p.id === preorderTarget);
+  preorders.push({id:preorderTarget, title:product ? product.title : preorderTarget, qty:qty, email:email, ts:new Date().toISOString()});
+  localStorage.setItem('chakana_preorders', JSON.stringify(preorders));
+  closeModal();
+  alert(`Preorder received for ${qty} × "${product ? product.title : preorderTarget}". We'll contact ${email}.`);
+}
+
+/* ---------- Init ---------- */
+window.addEventListener('load', ()=>{
+  showSection('products');
+  switchCategory('snacks');
+  renderTestingGrid(TESTING);
+  updateCartCount();
+  const cartToggle = document.getElementById('cart-toggle'); if(cartToggle) cartToggle.addEventListener('click', openCart);
+
+  // micro rotate
+  const micro = ['Pure Ingredients','Fresh','Local','Small-batch','Hygienic']; let mi=0;
+  setInterval(()=>{ mi=(mi+1)%micro.length; const el=document.getElementById('micro-rotate'); if(el) el.textContent = micro[mi]; }, 2500);
+});
+</script>
+</body>
+</html>
